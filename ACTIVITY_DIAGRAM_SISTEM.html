@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activity Diagram - Tracking Ekspedisi</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        header h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+        
+        .nav {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .nav button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.95em;
+        }
+        
+        .nav button:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .nav button.active {
+            background: #764ba2;
+            box-shadow: 0 5px 15px rgba(118, 75, 162, 0.4);
+        }
+        
+        .diagram-section {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            display: none;
+        }
+        
+        .diagram-section.active {
+            display: block;
+            animation: slideIn 0.3s ease-in-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .diagram-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .diagram-container {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 6px;
+            overflow-x: auto;
+            min-height: 500px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .mermaid {
+            display: flex;
+            justify-content: center;
+        }
+        
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 4px;
+        }
+        
+        .info-box strong {
+            color: #1976d2;
+        }
+        
+        .print-button {
+            text-align: center;
+            margin: 30px 0;
+        }
+        
+        .print-button button {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+            padding: 12px 30px;
+            border-radius: 6px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .print-button button:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        footer {
+            text-align: center;
+            color: white;
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        @media print {
+            body {
+                background: white;
+            }
+            .nav, .print-button {
+                display: none;
+            }
+            .diagram-section {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Activity Diagram - Sistem Tracking Ekspedisi</h1>
+            <p>Alur Interaksi User dan Sistem untuk Setiap Halaman</p>
+        </header>
+        
+        <div class="print-button">
+            <button onclick="window.print()">🖨️ Export to PDF / Print</button>
+        </div>
+        
+        <div class="nav">
+            <button onclick="showDiagram('login')" class="active">Login</button>
+            <button onclick="showDiagram('dashboard-admin')">Dashboard Admin</button>
+            <button onclick="showDiagram('dashboard-gudang')">Dashboard Kepala Gudang</button>
+            <button onclick="showDiagram('daftar-pengiriman')">Daftar Pengiriman</button>
+            <button onclick="showDiagram('input-pengiriman')">Input Pengiriman</button>
+            <button onclick="showDiagram('detail-pengiriman')">Detail Pengiriman</button>
+            <button onclick="showDiagram('tracking-publik')">Tracking Publik</button>
+            <button onclick="showDiagram('permintaan-status')">Permintaan Status</button>
+            <button onclick="showDiagram('laporan-keuntungan')">Laporan Keuntungan</button>
+            <button onclick="showDiagram('detail-laporan')">Detail Laporan</button>
+        </div>
+
+        <!-- LOGIN FLOW -->
+        <div id="login" class="diagram-section active">
+            <h2>🔐 Login Flow</h2>
+            <div class="diagram-container">
+                <div class="mermaid">
+sequenceDiagram
+    actor User
+    participant Browser
+    participant System
+    participant Database
+    
+    User->>Browser: Input Username & Password
+    Browser->>System: Submit Login Form
+    System->>System: Validasi Input
+    alt Credentials Invalid
+        System->>Browser: Show Error Message
+        Browser->>User: Display Error
+        User->>Browser: Kembali Login
+    else Credentials Valid
+        System->>Database: Query User
+        Database->>System: Return User Data
+        System->>System: Generate Session
+        System->>Browser: Redirect ke Dashboard
+        Browser->>User: Display Dashboard sesuai Role
+    end
+                </div>
+            </div>
+            <div class="info-box">
+                <strong>Route:</strong> POST /login<br>
+                <strong>Controller:</strong> AuthController<br>
+                <strong>Validasi:</strong> Email & Password harus sesuai di database
+            </div>
+        </div>
+
+        <!-- DASHBOARD ADMIN FLOW -->
+        <div id="dashboard-admin" class="diagram-section">
+            <h2>📈 Dashboard Admin Flow</h2>
+            <div class="diagram-container">
+                <div class="mermaid">
+sequenceDiagram
+    actor Admin
+    participant Browser
+    participant System
+    participant Database
+    
+    Admin->>Browser: Access /dashboard
+    Browser->>System: GET /dashboard
+    System->>System: Check Auth & Role (Admin)
+    System->>Database: Fetch Statistics
+    Database->>System: Return shipments, profits, requests
+    System->>System: Calculate Metrics
+    alt Chart Data Generation
+        System->>System: Build Chart Data (6 months)
+    end
+    System->>Browser: Render dashboard/admin.blade.php
+    Browser->>Admin: Display Metrics, Charts, Recent Shipments
+    Note over Admin: Admin dapat:<br/>- View Revenue Report<br/>- View Status Requests<br/>- View Shipments<br/>- Manage Data
+                </div>
+            </div>
+            <div class="info-box">
+                <strong>Route:</strong> GET /dashboard (admin role)<br>
+                <strong>View:</strong> dashboard/admin.blade.php<br>
+                <strong>Data:</strong> Metrics, Charts, Pending Requests, Recent Shipments
+            </div>
+        </div>
+
+        <!-- DASHBOARD KEPALA GUDANG FLOW -->
+        <div id="dashboard-gudang" class="diagram-section">
+            <h2>📦 Dashboard Kepala Gudang Flow</h2>
+            <div class="diagram-container">
+                <div class="mermaid">
+sequenceDiagram
+    actor Gudang as Kepala Gudang
+    participant Browser
+    participant System
+    participant Database
+    
+    Gudang->>Browser: Access /dashboard
+    Browser->>System: GET /dashboard
+    System->>System: Check Auth & Role (Kepala Gudang)
+    System->>Database: Fetch Shipments & Requests
+    Database->>System: Return list of shipments
+    System->>Browser: Render dashboard/kepala_gudang.blade.php
+    Browser->>Gudang: Display Shipment List
+    
+    Gudang->>Browser: Click "Minta Status" Button
+    Browser->>Gudang: Show Request Modal (3 options)
+    Note over Gudang: Allowed Status:<br/>pending → di_gudang<br/>di_gudang → di_truk<br/>di_truk → dalam_perjalanan
+    
+    alt Status Allowed
+        Gudang->>Browser: Select Status & Submit
+        Browser->>System: POST /tracking/{shipment}/request-status
+        System->>Database: Create ShipmentStatusRequest
+        Database->>System: Confirmed
+        System->>Browser: Success Message
+        Browser->>Gudang: Show Success Toast
+    else Status Not Allowed
+        Browser->>Gudang: Show Error (blocked status)
+    end
+                </div>
+            </div>
+            <div class="info-box">
+                <strong>Route:</strong> GET /dashboard (kepala_gudang role)<br>
+                <strong>View:</strong> dashboard/kepala_gudang.blade.php<br>
+                <strong>Aksi:</strong> Minta perubahan status (3 tahap perjalanan)
+            </div>
+        </div>
+
+        <!-- DAFTAR PENGIRIMAN FLOW -->
+        <div id="daftar-pengiriman" class="diagram-section">
+            <h2>📋 Daftar Pengiriman Flow</h2>
+            <div class="diagram-container">
+                <div class="mermaid">
+sequenceDiagram
+    actor Admin
+    participant Browser
+    participant System
+    participant Database
+    
+    Admin->>Browser: Access /shipments
+    Browser->>System: GET /shipments
+    System->>System: Check Authorization (Admin)
+    System->>Database: Fetch Shipments (paginated)
+    Database->>System: Return shipment list
+    System->>Browser: Render shipments/index.blade.php
+    Browser->>Admin: Display Shipment Table
+    
+    alt Search/Filter
+        Admin->>Browser: Enter search term or filter
+        Browser->>System: GET /shipments?search=X
+        System->>Database: Query with filter
+        Database->>System: Return filtered results
+        System->>Browser: Update table
+        Browser->>Admin: Show filtered results
+    end
+    
+    Admin->>Browser: Click "Detail" / "Edit" / "Hapus"
+    Browser->>System: POST/GET action
+    System->>System: Process action
+    
+    alt Show Detail
+        System->>Browser: Redirect to show page
+    else Edit
+        System->>Browser: Redirect to edit form
+    else Delete
+        System->>Database: Delete shipment
+        Database->>System: Confirmed
+        System->>Browser: Redirect with success message
+    end
+                </div>
+            </div>
+            <div class="info-box">
+                <strong>Route:</strong> GET /shipments<br>
+                <strong>Controller:</strong> ShipmentController@index<br>
+                <strong>Fitur:</strong> Search, Filter, Pagination, CRUD Actions
+            </div>
+        </div>
+
+        <!-- INPUT PENGIRIMAN FLOW -->
+        <div id="input-pengiriman" class="diagram-section">
+            <h2>➕ Input Pengiriman Baru Flow</h2>
+            <div class="diagram-container">
+                <div class="mermaid">
+sequenceDiagram
+    actor Admin
+    participant Browser
+    participant System
+    participant Database
+    
+    Admin->>Browser: Click "Input Barang"
+    Browser->>System: GET /shipments/create
+    System->>System: Generate Auto Kode Resi
+    System->>Browser: Render shipments/create.blade.php
+    Browser->>Admin: Display Input Form
+    
+    Admin->>Browser: Fill Form (data pengirim, penerima, items, harga)
+    Admin->>Browser: Click "Simpan"
+    Browser->>System: POST /shipments
+    System->>System: Validate All Fields
+    
+    alt Validation Failed
+        System->>Browser: Return Validation Errors
+        Browser->>Admin: Highlight Error Fields
+    else Validation Success
+        System->>Database: Create Shipment Record
+        Database->>System: Return shipment ID
+        System->>Database: Create ShipmentItem Records
+        System->>Database: Create Initial TrackingHistory (pending)
+        Database->>System: All records created
+        System->>Browser: Redirect to show page
+        Browser->>Admin: Display Success & Shipment Details
+        Note over Admin: Kode Resi siap untuk<br/>tracking publik
+    end
+                </div>
+            </div>
+            <div class="info-box">
+                <strong>Route:</strong> GET /shipments/create, POST /shipments<br>
+                <strong>Form Input:</strong> Data Pengirim, Penerima, Items, Harga<br>
+                <strong>Auto-Generated:</strong> Kode Resi, Initial Status (pending)
+            </div>
+        </div>
+
+        <!-- DETAIL PENGIRIMAN FLOW -->
+        <div id="detail-pengiriman" class="diagram-section">
+            <h2>🔍 Detail Pengiriman Flow</h2>
+            <div class="diagram-container">
+                <div class="mermaid">
+sequenceDiagram
+    actor User
+    participant Browser
+    participant System
+    participant Database
+    
+    User->>Browser: Click "Detail" atau Access /shipments/{id}
+    Browser->>System: GET /shipments/{id}
+    System->>System: Check Authorization
+    System->>Database: Fetch Shipment with Relations
+    Database->>System: Return shipment data + items + tracking + requests
+    System->>Browser: Render shipments/show.blade.php
+    Browser->>User: Display Full Details
+    
+    Note over User: Display Info:<br/>- Kode Resi & Status<br/>- Data Pengirim/Penerima<br/>- Items List<br/>- Timeline Tracking<br/>- Request History
+    
+    alt User is Admin
+        User->>Browser: Click "Edit" / "Hapus"
+        Browser->>System: POST /shipments/{id}/edit atau DELETE
+        System->>System: Process admin actions
+    else User is Kepala Gudang
+        User->>Browser: Click "Minta Status"
+        Browser->>System: POST /tracking/{shipment}/request-status
+        System->>System: Validate & Create Request
+    end
+                </div>
+            </div>
+            <div class="info-box">
+                <strong>Route:</strong> GET /shipments/{id}<br>
+                <strong>Controller:</strong> ShipmentController@show<br>
+                <strong>Displays:</strong> Complete shipment information dengan tracking timeline
+            </div>
+        </div>
+
+        <!-- TRACKING PUBLIK FLOW -->
+        <div id="tracking-publik" class="diagram-section">
+            <h2>🌐 Tracking Publik Flow (Tanpa Login)</h2>
+            <div class="diagram-container">
+                <div class="mermaid">
+sequenceDiagram
+    actor Public as Pengguna Publik
+    participant Browser
+    participant System
+    participant Database
+    
+    Public->>Browser: Input Nomor Resi di Sidebar
+    Browser->>System: GET /tracking/{kodeResi}
+    System->>System: Validate Kode Resi Format
+    System->>Database: Query Shipment by kode_resi
+    
+    alt Shipment Found
+        Database->>System: Return shipment with relations
+        System->>Database: Fetch TrackingHistories
+        Database->>System: Return tracking timeline
+        System->>Browser: Render tracking/public.blade.php
+        Browser->>Public: Display Tracking Info
+        
+        Note over Public: Show:<br/>- Current Status<br/>- Timeline (6 status)<br/>- Item Details<br/>- Last Update Time
+        
+    else Shipment Not Found
+        System->>Browser: Render 404 Page
+        Browser->>Public: Display "Pengiriman Tidak Ditemukan"
+    end
+                </div>
+            </div>
+            <div class="info-box">
+                <strong>Route:</strong> GET /tracking/{kodeResi} (PUBLIC, no auth required)<br>
+                <strong>View:</strong> tracking/public.blade.php<br>
+                <strong>Displays:</strong> Status dan tracking timeline untuk pengguna umum
+            </div>
+        </div>
+
+        <!-- PERMINTAAN STATUS FLOW -->
+        <div id="permintaan-status" class="diagram-section">
+            <h2>✅ Permintaan Status (Admin) Flow</h2>
+            <div class="diagram-container">
+                <div class="mermaid">
+sequenceDiagram
+    actor Admin
+    participant Browser
+    participant System
+    participant Database
+    
+    Admin->>Browser: Access /tracking/status-requests
+    Browser->>System: GET /tracking/status-requests
+    System->>System: Check Auth (Admin Only)
+    System->>Database: Fetch Pending Requests
+    Database->>System: Return pending requests list
+    System->>Browser: Render tracking/status_requests.blade.php
+    Browser->>Admin: Display Pending Requests Table
+    
+    alt Action: Approve Request
+        Admin->>Browser: Click "Setujui"
+        Browser->>System: POST /tracking/{statusRequest}/approve
+        System->>System: Validate Request Status
+        System->>Database: Update Shipment Status
+        System->>Database: Update Request Status to "processed"
+        System->>Database: Create TrackingHistory
+        alt Is Status "selesai"?
+            System->>Database: Trigger MonthlyProfit Calculation
+        end
+        Database->>System: All confirmed
+        System->>Browser: Success Message
+        Browser->>Admin: Redirect & Refresh
+        
+    else Action: Reject Request
+        Admin->>Browser: Click "Tolak"
+        Browser->>System: POST /tracking/{statusRequest}/reject
+        System->>Database: Update Request Status to "rejected"
+        Database->>System: Confirmed
+        System->>Browser: Success Message
+        
+    else View History
+        Admin->>Browser: Scroll to "History" section
+        Browser->>Admin: Display all processed & rejected requests
+    end
+                </div>
+            </div>
+            <div class="info-box">
+                <strong>Route:</strong> GET /tracking/status-requests (admin only)<br>
+                <strong>Aksi:</strong> Approve (update status + mark processed), Reject, View History<br>
+                <strong>Auto:</strong> Trigger profit calculation jika status = 'selesai'
+            </div>
+        </div>
+
+        <!-- LAPORAN KEUNTUNGAN FLOW -->
+        <div id="laporan-keuntungan" class="diagram-section">
+            <h2>💰 Laporan Keuntungan Flow</h2>
+            <div class="diagram-container">
+                <div class="mermaid">
+sequenceDiagram
+    actor Admin
+    participant Browser
+    participant System
+    participant Database
+    
+    Admin->>Browser: Access /revenue
+    Browser->>System: GET /revenue?tahun=2026
+    System->>System: Check Auth (Admin Only)
+    System->>Database: Fetch MonthlyProfits by Year
+    Database->>System: Return monthly profit records
+    System->>System: Calculate Summary Totals
+    System->>Browser: Render revenue/index.blade.php
+    Browser->>Admin: Display Yearly Summary & Monthly Table
+    
+    alt Filter by Year
+        Admin->>Browser: Select Year from Dropdown
+        Browser->>System: GET /revenue?tahun=X
+        System->>System: Recalculate for new year
+        System->>Browser: Update page
+        Browser->>Admin: Display new year data
+    end
+    
+    alt Click "Hitung Ulang" (Recalculate)
+        Admin->>Browser: Click Recalculate for specific month
+        Browser->>System: POST /revenue/{tahun}/{bulan}/recalculate
+        System->>Database: Fetch shipments (selesai) for month
+        Database->>System: Return shipments
+        System->>System: Recalculate Profit
+        System->>Database: Update MonthlyProfit
+        Database->>System: Confirmed
+        System->>Browser: Success & Refresh
+    end
+    
+    alt Export to CSV
+        Admin->>Browser: Click "Export CSV"
+        Browser->>System: GET /revenue/export/{tahun}
+        System->>System: Generate CSV Data
+        System->>Browser: Download File
+        Browser->>Admin: Save revenue_2026.csv
+    end
+                </div>
+            </div>
+            <div class="info-box">
+                <strong>Route:</strong> GET /revenue (admin only)<br>
+                <strong>Features:</strong> Year Filter, Recalculate, Export CSV<br>
+                <strong>Data:</strong> Pendapatan, Biaya Beli, Biaya Operasional, Keuntungan, Margin %
+            </div>
+        </div>
+
+        <!-- DETAIL LAPORAN FLOW -->
+        <div id="detail-laporan" class="diagram-section">
+            <h2>📊 Detail Laporan Keuntungan (Per Bulan) Flow</h2>
+            <div class="diagram-container">
+                <div class="mermaid">
+sequenceDiagram
+    actor Admin
+    participant Browser
+    participant System
+    participant Database
+    
+    Admin->>Browser: Click "Detail" untuk bulan tertentu
+    Browser->>System: GET /revenue/{tahun}/{bulan}
+    System->>Database: Fetch MonthlyProfit by month
+    Database->>System: Return profit record
+    System->>Database: Fetch Shipments for month (selesai)
+    Database->>System: Return shipment list
+    System->>Browser: Render revenue/detail.blade.php
+    Browser->>Admin: Display Month Summary & Shipment Table
+    
+    Note over Admin: Show:<br/>- Summary Cards<br/>- Biaya Operasional & Trip Count<br/>- Daftar Pengiriman dengan Profit
+    
+    alt Click "Update Jumlah Trip"
+        Admin->>Browser: Click Button
+        Browser->>Admin: Show Modal Form
+        Admin->>Browser: Input Jumlah Trip & Submit
+        Browser->>System: POST /revenue/{tahun}/{bulan}/update-trip
+        System->>Database: Update jumlah_trip field
+        System->>System: Recalculate Profit
+        Note over System: Keuntungan = Pendapatan - Biaya Beli<br/>- (Jumlah Trip × Rp 1.500.000)
+        System->>Database: Update total_keuntungan
+        Database->>System: Confirmed
+        System->>Browser: Success & Refresh
+        Browser->>Admin: Display updated data with new profit
+    end
+                </div>
+            </div>
+            <div class="info-box">
+                <strong>Route:</strong> GET /revenue/{tahun}/{bulan} (admin only)<br>
+                <strong>Feature:</strong> Update Jumlah Trip dengan Auto-Recalculate<br>
+                <strong>Formula:</strong> Keuntungan = Pendapatan - Biaya Beli - (Jumlah Trip × Rp 1.500.000)
+            </div>
+        </div>
+
+        <footer>
+            <p>Generated: 2026-06-24 | Version: 1.0</p>
+            <p>Sistem Tracking Ekspedisi - Activity Diagram untuk Setiap Halaman</p>
+        </footer>
+    </div>
+    
+    <script>
+        mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+        
+        function showDiagram(id) {
+            // Hide all sections
+            const sections = document.querySelectorAll('.diagram-section');
+            sections.forEach(section => section.classList.remove('active'));
+            
+            // Show selected section
+            document.getElementById(id).classList.add('active');
+            
+            // Update active button
+            const buttons = document.querySelectorAll('.nav button');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Re-render mermaid
+            mermaid.contentLoaded();
+        }
+    </script>
+</body>
+</html>

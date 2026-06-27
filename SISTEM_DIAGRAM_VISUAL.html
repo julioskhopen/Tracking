@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Kelas Diagram - Tracking Ekspedisi</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .toc {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .toc h2 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .toc ul {
+            list-style: none;
+            columns: 2;
+        }
+        
+        .toc li {
+            margin-bottom: 8px;
+        }
+        
+        .toc a {
+            color: #667eea;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .toc a:hover {
+            color: #764ba2;
+            text-decoration: underline;
+        }
+        
+        .section {
+            background: white;
+            padding: 30px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            page-break-inside: avoid;
+        }
+        
+        .section h2 {
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+        
+        .section h3 {
+            color: #333;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+        
+        .subsection {
+            background: #f9f9f9;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+        
+        .subsection p {
+            color: #666;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+        
+        .subsection code {
+            background: #e8eaf6;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            color: #333;
+        }
+        
+        .diagram {
+            background: #f0f0f0;
+            padding: 20px;
+            border-radius: 6px;
+            margin: 20px 0;
+            border: 1px solid #ddd;
+            overflow-x: auto;
+            min-height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .mermaid {
+            display: flex;
+            justify-content: center;
+        }
+        
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .info-box strong {
+            color: #1976d2;
+        }
+        
+        .feature-list {
+            list-style: none;
+            margin: 15px 0;
+        }
+        
+        .feature-list li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+        
+        .feature-list li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #4caf50;
+            font-weight: bold;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        
+        th {
+            background: #667eea;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+        
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        tr:nth-child(even) {
+            background: #f5f5f5;
+        }
+        
+        .legend {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .legend-item {
+            background: #f9f9f9;
+            padding: 12px;
+            border-radius: 6px;
+            border-left: 3px solid #667eea;
+        }
+        
+        .print-button {
+            text-align: center;
+            margin: 30px 0;
+        }
+        
+        .print-button button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .print-button button:hover {
+            background: #764ba2;
+        }
+        
+        footer {
+            text-align: center;
+            color: #999;
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+        }
+        
+        @media print {
+            body {
+                background: white;
+            }
+            .print-button {
+                display: none;
+            }
+            .section {
+                page-break-inside: avoid;
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Sistem Kelas Diagram</h1>
+            <p>Tracking Ekspedisi - Dokumentasi Visual Lengkap</p>
+        </header>
+        
+        <div class="print-button">
+            <button onclick="window.print()">🖨️ Export to PDF / Print</button>
+        </div>
+        
+        <div class="toc">
+            <h2>📋 Daftar Isi</h2>
+            <ul>
+                <li><a href="#dashboard">1. Dashboard</a></li>
+                <li><a href="#shipments">2. Shipments (Data Pengiriman)</a></li>
+                <li><a href="#tracking">3. Tracking</a></li>
+                <li><a href="#revenue">4. Revenue (Laporan Keuntungan)</a></li>
+                <li><a href="#database">5. Database Schema</a></li>
+                <li><a href="#flow">6. User Flow</a></li>
+                <li><a href="#api">7. API Endpoints</a></li>
+                <li><a href="#permissions">8. Permissions Matrix</a></li>
+            </ul>
+        </div>
+
+        <!-- SECTION 1: DASHBOARD -->
+        <div id="dashboard" class="section">
+            <h2>1️⃣ DASHBOARD</h2>
+            
+            <h3>Dashboard Admin</h3>
+            <div class="subsection">
+                <p><strong>Route:</strong> <code>GET /dashboard</code> (admin role)</p>
+                <p><strong>Controller:</strong> <code>DashboardController@index</code></p>
+                <p><strong>View:</strong> <code>dashboard/admin.blade.php</code></p>
+            </div>
+            
+            <div class="diagram">
+                <div class="mermaid">
+classDiagram
+    class DashboardController {
+        -Request request
+        +index() View
+    }
+    
+    class User {
+        -id: int
+        -name: string
+        -email: string
+        -role: enum
+        +isAdmin() bool
+        +isKepalaGudang() bool
+    }
+    
+    class Shipment {
+        -id: int
+        -kode_resi: string
+        -status_tracking: enum
+        -tanggal_kirim: date
+        -harga_layanan: decimal
+        -harga_beli: decimal
+        +calculateProfit() decimal
+        +trackingHistories() HasMany
+    }
+    
+    class ShipmentStatusRequest {
+        -id: int
+        -shipment_id: int
+        -requested_status: enum
+        -status: enum
+        -created_at: timestamp
+        +shipment() BelongsTo
+    }
+    
+    class MonthlyProfit {
+        -tahun: int
+        -bulan: int
+        -total_pendapatan: decimal
+        -total_biaya: decimal
+        -biaya_operasional: decimal
+        -jumlah_trip: int
+        -total_keuntungan: decimal
+        +calculateForMonth() void
+    }
+    
+    DashboardController --> User
+    DashboardController --> Shipment
+    DashboardController --> ShipmentStatusRequest
+    DashboardController --> MonthlyProfit
+                </div>
+            </div>
+            
+            <div class="info-box">
+                <strong>Data yang Ditampilkan:</strong>
+                <ul class="feature-list">
+                    <li>Total shipment selesai</li>
+                    <li>Total keuntungan bulan ini</li>
+                    <li>Jumlah request status pending</li>
+                    <li>Chart pendapatan vs keuntungan (6 bulan)</li>
+                    <li>Tabel shipment terakhir</li>
+                    <li>Informasi    kontak support</li>
+                </ul>
+            </div>
+            
+            <h3>Dashboard Kepala Gudang</h3>
+            <div class="subsection">
+                <p><strong>Route:</strong> <code>GET /dashboard</code> (kepala_gudang role)</p>
+                <p><strong>Controller:</strong> <code>DashboardController@index</code></p>
+                <p><strong>View:</strong> <code>dashboard/kepala_gudang.blade.php</code></p>
+            </div>
+            
+            <div class="diagram">
+                <div class="mermaid">
+classDiagram
+    class DashboardController {
+        +index() View
+    }
+    
+    class Shipment {
+        -id: int
+        -kode_resi: string
+        -status_tracking: enum
+        -pengirim: string
+        -penerima: string
+        +status() string
+    }
+    
+    class ShipmentStatusRequest {
+        -id: int
+        -shipment_id: int
+        -requested_status: enum
+        -status: enum
+    }
+    
+    class User {
+        -id: int
+        -role: enum
+    }
+    
+    DashboardController --> Shipment
+    DashboardController --> ShipmentStatusRequest
+    Shipment --> ShipmentStatusRequest
+    ShipmentStatusRequest --> User
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 2: SHIPMENTS -->
+        <div id="shipments" class="section">
+            <h2>2️⃣ SHIPMENTS (Data Pengiriman)</h2>
+            
+            <h3>Daftar Pengiriman</h3>
+            <div class="subsection">
+                <p><strong>Route:</strong> <code>GET /shipments</code></p>
+                <p><strong>Controller:</strong> <code>ShipmentController@index</code></p>
+                <p><strong>View:</strong> <code>shipments/index.blade.php</code></p>
+            </div>
+            
+            <div class="diagram">
+                <div class="mermaid">
+classDiagram
+    class ShipmentController {
+        +index() View
+        +create() View
+        +store(Request) RedirectResponse
+        +show(Shipment) View
+        +edit(Shipment) View
+        +update(Request, Shipment) RedirectResponse
+        +destroy(Shipment) RedirectResponse
+    }
+    
+    class Shipment {
+        -id: int
+        -kode_resi: string
+        -nama_barang: string
+        -jenis_barang: string
+        -jumlah_barang: int
+        -berat_barang: decimal
+        -pengirim: string
+        -penerima: string
+        -alamat_tujuan: string
+        -harga_layanan: decimal
+        -harga_beli: decimal
+        -status_tracking: enum
+        -tanggal_kirim: date
+        +items() HasMany
+        +trackingHistories() HasMany
+        +statusRequests() HasMany
+        +calculateProfit() decimal
+        +updateStatus() void
+    }
+    
+    class ShipmentItem {
+        -id: int
+        -shipment_id: int
+        -nama_item: string
+        -berat: decimal
+        -jumlah: int
+        +shipment() BelongsTo
+    }
+    
+    class ShipmentTrackingHistory {
+        -id: int
+        -shipment_id: int
+        -status_tracking: enum
+        -keterangan: string
+        -tanggal_update: timestamp
+        +shipment() BelongsTo
+    }
+    
+    ShipmentController --> Shipment
+    Shipment --> ShipmentItem
+    Shipment --> ShipmentTrackingHistory
+                </div>
+            </div>
+            
+            <h3>Input Pengiriman Baru</h3>
+            <div class="subsection">
+                <p><strong>Route:</strong> <code>GET /shipments/create</code></p>
+                <p><strong>Controller:</strong> <code>ShipmentController@create</code></p>
+                <p><strong>View:</strong> <code>shipments/create.blade.php</code></p>
+            </div>
+            
+            <div class="info-box">
+                <strong>Form Input:</strong>
+                <ul class="feature-list">
+                    <li>Kode Resi (auto-generated)</li>
+                    <li>Data Pengirim (nama, alamat)</li>
+                    <li>Data Penerima (nama, alamat tujuan)</li>
+                    <li>Daftar Item Barang (nama, berat, jumlah)</li>
+                    <li>Harga Layanan & Harga Beli</li>
+                    <li>Tanggal Kirim</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- SECTION 3: TRACKING -->
+        <div id="tracking" class="section">
+            <h2>3️⃣ TRACKING</h2>
+            
+            <h3>Tracking Publik (Tanpa Login)</h3>
+            <div class="subsection">
+                <p><strong>Route:</strong> <code>GET /tracking/{kodeResi}</code></p>
+                <p><strong>Controller:</strong> <code>TrackingController@showPublic</code></p>
+                <p><strong>View:</strong> <code>tracking/public.blade.php</code></p>
+            </div>
+            
+            <div class="diagram">
+                <div class="mermaid">
+classDiagram
+    class TrackingController {
+        +showPublic(kodeResi) View
+    }
+    
+    class Shipment {
+        -kode_resi: string
+        -status_tracking: enum
+        -items: array
+        -trackingHistories: array
+        +where(column, value) Shipment
+    }
+    
+    class ShipmentItem {
+        -nama_item: string
+        -berat: decimal
+        -jumlah: int
+    }
+    
+    class ShipmentTrackingHistory {
+        -status_tracking: enum
+        -keterangan: string
+        -tanggal_update: timestamp
+        +getStatusLabels() array
+    }
+    
+    TrackingController --> Shipment
+    Shipment --> ShipmentItem
+    Shipment --> ShipmentTrackingHistory
+                </div>
+            </div>
+            
+            <h3>Permintaan Status (Admin Only)</h3>
+            <div class="subsection">
+                <p><strong>Route:</strong> <code>GET /tracking/status-requests</code></p>
+                <p><strong>Controller:</strong> <code>TrackingController@statusRequests</code></p>
+                <p><strong>View:</strong> <code>tracking/status_requests.blade.php</code></p>
+            </div>
+            
+            <div class="diagram">
+                <div class="mermaid">
+classDiagram
+    class TrackingController {
+        +statusRequests() View
+        +approveStatusRequest(ShipmentStatusRequest) RedirectResponse
+        +rejectStatusRequest(ShipmentStatusRequest) RedirectResponse
+    }
+    
+    class ShipmentStatusRequest {
+        -id: int
+        -shipment_id: int
+        -requested_status: enum
+        -status: enum
+        -keterangan: string
+        -requested_by: int
+        -created_at: timestamp
+        +shipment() BelongsTo
+        +requestedBy() BelongsTo
+        +update(array) bool
+    }
+    
+    class Shipment {
+        -kode_resi: string
+        -status_tracking: enum
+        +updateStatus(status, keterangan, userId) void
+    }
+    
+    class User {
+        -id: int
+        -name: string
+        -role: enum
+    }
+    
+    TrackingController --> ShipmentStatusRequest
+    ShipmentStatusRequest --> Shipment
+    ShipmentStatusRequest --> User
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 4: REVENUE -->
+        <div id="revenue" class="section">
+            <h2>4️⃣ REVENUE (Laporan Keuntungan)</h2>
+            
+            <h3>Daftar Laporan Keuntungan</h3>
+            <div class="subsection">
+                <p><strong>Route:</strong> <code>GET /revenue</code></p>
+                <p><strong>Controller:</strong> <code>RevenueController@index</code></p>
+                <p><strong>View:</strong> <code>revenue/index.blade.php</code></p>
+            </div>
+            
+            <div class="diagram">
+                <div class="mermaid">
+classDiagram
+    class RevenueController {
+        +index() View
+        +recalculate(tahun, bulan) RedirectResponse
+        +export(tahun) Response
+    }
+    
+    class MonthlyProfit {
+        -tahun: int
+        -bulan: int
+        -total_pendapatan: decimal
+        -total_biaya: decimal
+        -biaya_operasional: decimal
+        -jumlah_trip: int
+        -total_keuntungan: decimal
+        -jumlah_pengiriman: int
+        +byYear(tahun) Collection
+        +byMonth(tahun, bulan) MonthlyProfit
+        +calculateForMonth(tahun, bulan) void
+        +getFormattedMonthYear() string
+    }
+    
+    class Shipment {
+        -kode_resi: string
+        -status_tracking: enum
+        -harga_layanan: decimal
+        -harga_beli: decimal
+        -tanggal_kirim: date
+        +where(status, value) Collection
+        +whereYear() Collection
+    }
+    
+    RevenueController --> MonthlyProfit
+    RevenueController --> Shipment
+                </div>
+            </div>
+            
+            <div class="info-box">
+                <strong>Formula Perhitungan:</strong>
+                <pre>Total Pendapatan = SUM(harga_layanan) dimana status_tracking = 'selesai'
+Total Biaya = SUM(harga_beli) dimana status_tracking = 'selesai'
+Biaya Operasional = jumlah_trip × Rp 1.500.000
+Total Keuntungan = Total Pendapatan - Total Biaya - Biaya Operasional
+Margin % = (Total Keuntungan / Total Pendapatan) × 100%</pre>
+            </div>
+            
+            <h3>Detail Laporan Keuntungan (Per Bulan)</h3>
+            <div class="subsection">
+                <p><strong>Route:</strong> <code>GET /revenue/{tahun}/{bulan}</code></p>
+                <p><strong>Controller:</strong> <code>RevenueController@detail</code></p>
+                <p><strong>View:</strong> <code>revenue/detail.blade.php</code></p>
+            </div>
+        </div>
+
+        <!-- SECTION 5: DATABASE -->
+        <div id="database" class="section">
+            <h2>5️⃣ DATABASE SCHEMA</h2>
+            
+            <div class="diagram">
+                <div class="mermaid">
+erDiagram
+    USERS ||--o{ SHIPMENTS : "user_id"
+    USERS ||--o{ SHIPMENT_STATUS_REQUESTS : "requested_by"
+    USERS ||--o{ SHIPMENT_TRACKING_HISTORIES : "updated_by"
+    
+    SHIPMENTS ||--o{ SHIPMENT_ITEMS : "shipment_id"
+    SHIPMENTS ||--o{ SHIPMENT_TRACKING_HISTORIES : "shipment_id"
+    SHIPMENTS ||--o{ SHIPMENT_STATUS_REQUESTS : "shipment_id"
+    
+    USERS {
+        int id PK
+        string name
+        string email UK
+        string password
+        enum role
+        timestamps
+    }
+    
+    SHIPMENTS {
+        int id PK
+        int user_id FK
+        string kode_resi UK
+        string nama_barang
+        string jenis_barang
+        text deskripsi
+        int jumlah_barang
+        decimal berat_barang
+        string pengirim
+        string penerima
+        string alamat_tujuan
+        decimal harga_layanan
+        decimal harga_beli
+        enum status_tracking
+        date tanggal_kirim
+        date tanggal_tiba
+        timestamps
+    }
+    
+    SHIPMENT_ITEMS {
+        int id PK
+        int shipment_id FK
+        string nama_item
+        decimal berat
+        int jumlah
+        timestamps
+    }
+    
+    SHIPMENT_TRACKING_HISTORIES {
+        int id PK
+        int shipment_id FK
+        enum status_tracking
+        string keterangan
+        int updated_by FK
+        timestamp tanggal_update
+        timestamps
+    }
+    
+    SHIPMENT_STATUS_REQUESTS {
+        int id PK
+        int shipment_id FK
+        enum requested_status
+        string keterangan
+        int requested_by FK
+        enum status
+        timestamps
+    }
+    
+    MONTHLY_PROFITS {
+        int id PK
+        int tahun
+        int bulan
+        decimal total_pendapatan
+        decimal total_biaya
+        decimal biaya_operasional
+        int jumlah_trip
+        decimal total_keuntungan
+        int jumlah_pengiriman
+        timestamps
+    }
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 6: USER FLOW -->
+        <div id="flow" class="section">
+            <h2>6️⃣ USER FLOW & JOURNEY</h2>
+            
+            <h3>Admin Flow</h3>
+            <div class="diagram">
+                <div class="mermaid">
+graph TD
+    A[Login] --> B[Dashboard Admin]
+    B --> C[Laporan Keuntungan]
+    B --> D[Permintaan Status]
+    B --> E[Data Pengiriman]
+    
+    C --> C1[Lihat Ringkasan Tahunan]
+    C --> C2[Detail Per Bulan]
+    C --> C3[Update Jumlah Trip]
+    C --> C4[Export CSV]
+    
+    D --> D1[Lihat Pending Requests]
+    D --> D2[Approve Request]
+    D --> D3[Reject Request]
+    D --> D4[View History]
+    
+    E --> E1[Lihat Semua Pengiriman]
+    E --> E2[Input Pengiriman Baru]
+    E --> E3[Edit/Hapus Pengiriman]
+    E --> E4[Lihat Detail + Tracking]
+    
+    C4 --> F[Logout]
+    D4 --> F
+    E4 --> F
+                </div>
+            </div>
+            
+            <h3>Kepala Gudang Flow</h3>
+            <div class="diagram">
+                <div class="mermaid">
+graph TD
+    A[Login] --> B[Dashboard Kepala Gudang]
+    B --> C[Daftar Pengiriman]
+    C --> D[Minta Status Perubahan]
+    D --> E{Allowed Status?}
+    E -->|di_gudang, di_truk, dalam_perjalanan| F[Submit Request]
+    E -->|Lainnya| G[Blocked]
+    F --> H[View Request History]
+    H --> I[Logout]
+                </div>
+            </div>
+            
+            <h3>Public User Flow</h3>
+            <div class="diagram">
+                <div class="mermaid">
+graph TD
+    A[Halaman Utama] --> B{Login?}
+    B -->|No| C[Input No. Resi]
+    B -->|Yes| C
+    C --> D[Tracking Page]
+    D --> E[Lihat Status]
+    E --> F[Lihat Timeline]
+    F --> G[Lihat Detail Item]
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 7: API ENDPOINTS -->
+        <div id="api" class="section">
+            <h2>7️⃣ API ENDPOINTS</h2>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Method</th>
+                        <th>Endpoint</th>
+                        <th>Controller</th>
+                        <th>Auth</th>
+                        <th>Fungsi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>GET</td>
+                        <td>/dashboard</td>
+                        <td>DashboardController@index</td>
+                        <td>Auth</td>
+                        <td>Dashboard sesuai role</td>
+                    </tr>
+                    <tr>
+                        <td>GET</td>
+                        <td>/shipments</td>
+                        <td>ShipmentController@index</td>
+                        <td>Auth</td>
+                        <td>Daftar pengiriman</td>
+                    </tr>
+                    <tr>
+                        <td>POST</td>
+                        <td>/shipments</td>
+                        <td>ShipmentController@store</td>
+                        <td>Auth</td>
+                        <td>Simpan pengiriman baru</td>
+                    </tr>
+                    <tr>
+                        <td>GET</td>
+                        <td>/tracking/{kodeResi}</td>
+                        <td>TrackingController@showPublic</td>
+                        <td>Public</td>
+                        <td>Lihat tracking publik</td>
+                    </tr>
+                    <tr>
+                        <td>GET</td>
+                        <td>/tracking/status-requests</td>
+                        <td>TrackingController@statusRequests</td>
+                        <td>Admin</td>
+                        <td>Daftar request status</td>
+                    </tr>
+                    <tr>
+                        <td>POST</td>
+                        <td>/tracking/{shipment}/request-status</td>
+                        <td>TrackingController@requestStatus</td>
+                        <td>KepalaGudang</td>
+                        <td>Minta perubahan status</td>
+                    </tr>
+                    <tr>
+                        <td>POST</td>
+                        <td>/tracking/{statusRequest}/approve</td>
+                        <td>TrackingController@approveStatusRequest</td>
+                        <td>Admin</td>
+                        <td>Setujui request status</td>
+                    </tr>
+                    <tr>
+                        <td>GET</td>
+                        <td>/revenue</td>
+                        <td>RevenueController@index</td>
+                        <td>Admin</td>
+                        <td>Laporan keuntungan</td>
+                    </tr>
+                    <tr>
+                        <td>POST</td>
+                        <td>/revenue/{tahun}/{bulan}/update-trip</td>
+                        <td>RevenueController@updateTrip</td>
+                        <td>Admin</td>
+                        <td>Update jumlah trip</td>
+                    </tr>
+                    <tr>
+                        <td>GET</td>
+                        <td>/revenue/export/{tahun}</td>
+                        <td>RevenueController@export</td>
+                        <td>Admin</td>
+                        <td>Export laporan CSV</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- SECTION 8: PERMISSIONS -->
+        <div id="permissions" class="section">
+            <h2>8️⃣ ROLE & PERMISSIONS MATRIX</h2>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Fitur</th>
+                        <th>Admin</th>
+                        <th>Kepala Gudang</th>
+                        <th>User</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Dashboard</td>
+                        <td>✅ (metrics)</td>
+                        <td>✅ (shipments)</td>
+                        <td>✅ (basic)</td>
+                    </tr>
+                    <tr>
+                        <td>Lihat Pengiriman</td>
+                        <td>✅</td>
+                        <td>✅</td>
+                        <td>✅</td>
+                    </tr>
+                    <tr>
+                        <td>Input Pengiriman</td>
+                        <td>✅</td>
+                        <td>❌</td>
+                        <td>❌</td>
+                    </tr>
+                    <tr>
+                        <td>Edit/Hapus Pengiriman</td>
+                        <td>✅</td>
+                        <td>❌</td>
+                        <td>❌</td>
+                    </tr>
+                    <tr>
+                        <td>Update Status Pengiriman</td>
+                        <td>✅</td>
+                        <td>❌</td>
+                        <td>❌</td>
+                    </tr>
+                    <tr>
+                        <td>Minta Perubahan Status</td>
+                        <td>❌</td>
+                        <td>✅</td>
+                        <td>❌</td>
+                    </tr>
+                    <tr>
+                        <td>Approve/Reject Request</td>
+                        <td>✅</td>
+                        <td>❌</td>
+                        <td>❌</td>
+                    </tr>
+                    <tr>
+                        <td>Laporan Keuntungan</td>
+                        <td>✅</td>
+                        <td>❌</td>
+                        <td>❌</td>
+                    </tr>
+                    <tr>
+                        <td>Update Jumlah Trip</td>
+                        <td>✅</td>
+                        <td>❌</td>
+                        <td>❌</td>
+                    </tr>
+                    <tr>
+                        <td>Tracking Publik</td>
+                        <td>✅</td>
+                        <td>✅</td>
+                        <td>✅</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <footer>
+            <p>Generated: 2026-06-24 | Version: 1.0 | Sistem Tracking Ekspedisi</p>
+            <p>Klik tombol "Export to PDF / Print" di atas untuk menyimpan dokumentasi ini</p>
+        </footer>
+    </div>
+    
+    <script>
+        mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+        mermaid.contentLoaded();
+    </script>
+</body>
+</html>

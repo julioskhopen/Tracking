@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activity Diagram - Tracking Ekspedisi</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        header h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+        
+        .nav {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .nav button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.95em;
+        }
+        
+        .nav button:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .nav button.active {
+            background: #764ba2;
+            box-shadow: 0 5px 15px rgba(118, 75, 162, 0.4);
+        }
+        
+        .diagram-section {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            display: none;
+        }
+        
+        .diagram-section.active {
+            display: block;
+            animation: slideIn 0.3s ease-in-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .diagram-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .diagram-container {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 6px;
+            overflow-x: auto;
+            min-height: 500px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .mermaid {
+            display: flex;
+            justify-content: center;
+        }
+        
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 4px;
+        }
+        
+        .info-box strong {
+            color: #1976d2;
+        }
+        
+        .print-button {
+            text-align: center;
+            margin: 30px 0;
+        }
+        
+        .print-button button {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+            padding: 12px 30px;
+            border-radius: 6px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .print-button button:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        footer {
+            text-align: center;
+            color: white;
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        @media print {
+            body {
+                background: white;
+            }
+            .nav, .print-button {
+                display: none;
+            }
+            .diagram-section {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Activity Diagram - Sistem Tracking Ekspedisi</h1>
+            <p>Alur Interaksi User dan Sistem untuk Setiap Halaman (Swimlanes)</p>
+        </header>
+        
+        <div class="print-button">
+            <button onclick="window.print()">🖨️ Export to PDF / Print</button>
+        </div>
+        
+        <div class="nav">
+            <button onclick="showDiagram('login')" class="active">Login</button>
+            <button onclick="showDiagram('dashboard-admin')">Dashboard Admin</button>
+            <button onclick="showDiagram('dashboard-gudang')">Dashboard Kepala Gudang</button>
+            <button onclick="showDiagram('daftar-pengiriman')">Daftar Pengiriman</button>
+            <button onclick="showDiagram('input-pengiriman')">Input Pengiriman</button>
+            <button onclick="showDiagram('detail-pengiriman')">Detail Pengiriman</button>
+            <button onclick="showDiagram('tracking-publik')">Tracking Publik</button>
+            <button onclick="showDiagram('permintaan-status')">Permintaan Status</button>
+            <button onclick="showDiagram('laporan-keuntungan')">Laporan Keuntungan</button>
+            <button onclick="showDiagram('detail-laporan')">Detail Laporan</button>
+        </div>
+
+        <!-- LOGIN FLOW -->
+        <div id="login" class="diagram-section active">
+            <h2>🔐 Login Flow</h2>
+            <div class="diagram-container">
+                <div class="mermaid">
+graph TD
+    subgraph User["👤 User"]
+        A["Input Username<br/>dan Password"]
+        B["Lihat Error<br/>Message"]
+        C["Akses Dashboard"]
+        D["Kembali Login"]
+    end
+    
+    subgraph System["⚙️ System"]
+        E["Terima Login Form"]
+        F{Validasi<br/>Credentials?}
+        G["Generate Session"]
+        H["Redirect ke<br/>Dashboard"]
+    end
+    
+    subgraph DB["💾 Database"]
+        I["Query User<br/>by Email"]
+        J["Return User<br/>Data"]
+    end
+    
+    A -->|Submit| E
+    E --> F
+    F -->|Invalid| B
+    B --> D
+    D --> A
+    F -->|Valid| I
+    I --> J
+    J --> G
+    G --> H
+    H --> C
+                </div>
+            </div>
+            <div class="info-box">
+                <strong>🔗 Route:</strong> POST /login<br>
+                <strong>✅ Validasi:</strong> Email & Password harus sesuai<br>
+                <strong>📍 Redirect:</strong> Ke Dashboard sesuai Role (Admin / Kepala Gudang)
+            </div>
+        </div>
+
+        <!-- DASHBOARD ADMIN -->
+        <div id="dashboard-admin" class="diagram-section">
+            <h2>📈 Dashboard Admin Flow</h2>
+            <div class="diagram-container">
+                <div class="mermaid">
+graph TD
+    subgraph User["👤 Admin"]
+        A["Akses Dashboard"]
+        B["Lihat Metrics"]
+        C["Lihat Charts"]
+        D["Lihat Pending<br/>Requests"]
+        E["Menu: Revenue,<br/>Shipments, Status"]
+    end
+    
+    subgraph System["⚙️ System"]
+        F["GET /dashboard"]
+        G["Check Auth<br/>& Role"]
+        H["Fetch Statistics"]
+        I["Calculate<br/>Totals"]
+        J["Build Chart<br/>Data"]
+        K["Render Template"]
+    end
+    
+    subgraph DB["💾 Database"]
+        L["Shipments<br/>Table"]
+        M["MonthlyProfit<br/>Table"]
+        N["Status Requests<br/>Table"]
+    end
+    
+    A --> F
+    F --> G
+    G -->|Admin| H
+    H --> L
+    H --> M
+    H --> N
+    L --> I
+    M --> I
+    N --> I
+    I --> J
+    J --> K
+    K --> B
+    K --> C
+    K --> D
+    K --> E
+                </div>
+            </div>
+            <div class="info-box">
+                <strong>🔗 Route:</strong> GET /dashboard<br>
+                <strong>👁️ View:</strong> dashboard/admin.blade.php<br>
+                <strong>📊 Data:</strong> Metrics, Charts (6 bulan), Pending Requests, Recent Shipments
+            </div>
+        </div>
+
+        <!-- DASHBOARD KEPALA GUDANG -->
+        <div id="dashboard-gudang" class="diagram-section">
+            <h2>📦 Dashboard Kepala Gudang Flow</h2>
+            <div class="diagram-container">
+                <div class="mermaid">
+graph TD
+    subgraph User["👤 Kepala Gudang"]
+        A["Akses Dashboard"]
+        B["Lihat Daftar<br/>Pengiriman"]
+        C["Pilih Pengiriman"]
+        D["Klik 'Minta Status'"]
+        E{Status<br/>Diizinkan?}
+        F["Submit Request"]
+        G["Lihat Success<br/>Message"]
+        H["Lihat Error<br/>Blocked"]
+    end
+    
+    subgraph System["⚙️ System"]
+        I["GET /dashboard"]
+        J["Fetch Shipments"]
+        K["Render Template"]
+        L["Show Modal<br/>3 Options"]
+        M["Validate<br/>Status Flow"]
+        N{pending→gudang<br/>gudang→truk<br/>truk→perjalanan?}
+        O["Create Request<br/>Record"]
+        P["Success"]
+        Q["Error"]
+    end
+    
+    subgraph DB["💾 Database"]
+        R["Shipment"]
+        S["Status<br/>Request"]
+    end
+    
+    A --> I
+    I --> J
+    J --> R
+    R --> K
+    K --> B
+    B --> C
+    C --> D
+    D --> L
+    L --> M
+    M --> N
+    N -->|Ya| O
+    N -->|Tidak| Q
+    O --> S
+    S --> P
+    P --> G
+    Q --> H
+                </div>
+            </div>
+            <div class="info-box">
+                <strong>🔗 Route:</strong> GET /dashboard + POST /tracking/{shipment}/request-status<br>
+                <strong>📍 Aksi:</strong> Minta perubahan status (3 tahap perjalanan)<br>
+                <strong>🔒 Validasi:</strong> Status flow yang diizinkan saja (tidak bisa langsung ke tiba/selesai)
+            </div>
+        </div>
+
+        <!-- DAFTAR PENGIRIMAN -->
+        <div id="daftar-pengiriman" class="diagram-section">
+            <h2>📋 Daftar Pengiriman Flow</h2>
+            <div class="diagram-container">
+                <div class="mermaid">
+graph TD
+    subgraph User["👤 Admin"]
+        A["Akses /shipments"]
+        B["Lihat Tabel"]
+        C{Search atau<br/>Filter?}
+        D["Input Search"]
+        E["Klik Detail/Edit/Hapus"]
+        F["Lihat Hasil<br/>Filtered"]
+        G["Process Action"]
+    end
+    
+    subgraph System["⚙️ System"]
+        H["GET /shipments"]
+        I["Check Auth"]
+        J["Query Shipments"]
+        K["Apply Filter"]
+        L{No Search?}
+        M["Paginate"]
+        N["Render Template"]
+        O["Process Action"]
+        P["Redirect"]
+    end
+    
+    subgraph DB["💾 Database"]
+        Q["Shipments"]
+    end
+    
+    A --> H
+    H --> I
+    I --> J
+    J --> Q
+    Q --> M
+    L -->|No| M
+    L -->|Yes| K
+    D --> K
+    K --> Q
+    Q --> F
+    M --> N
+    F --> N
+    N --> B
+    B --> C
+    C -->|No| E
+    E --> O
+    O --> P
+    C -->|Yes| D
+                </div>
+            </div>
+            <div class="info-box">
+                <strong>🔗 Route:</strong> GET /shipments<br>
+                <strong>👁️ Controller:</strong> ShipmentController@index<br>
+                <strong>⚙️ Fitur:</strong> Search, Filter, Pagination, CRUD Actions (Detail, Edit, Hapus)
+            </div>
+        </div>
+
+        <!-- INPUT PENGIRIMAN -->
+        <div id="input-pengiriman" class="diagram-section">
+            <h2>➕ Input Pengiriman Baru Flow</h2>
+            <div class="diagram-container">
+                <div class="mermaid">
+graph TD
+    subgraph User["👤 Admin"]
+        A["Klik 'Input Barang'"]
+        B["Lihat Form Kosong"]
+        C["Isi Form:<br/>Pengirim, Penerima,<br/>Items, Harga"]
+        D["Klik Simpan"]
+        E{Validasi OK?}
+        F["Lihat Error<br/>Fields"]
+        G["Perbaiki & Simpan"]
+        H["Lihat Success<br/>+ Kode Resi"]
+    end
+    
+    subgraph System["⚙️ System"]
+        I["GET /shipments/create"]
+        J["Generate<br/>Auto Kode Resi"]
+        K["Render Form"]
+        L["POST /shipments"]
+        M["Validate All"]
+        N{Valid?}
+        O["Return Errors"]
+        P["Create Shipment"]
+        Q["Create Items"]
+        R["Create History"]
+        S["Success Page"]
+    end
+    
+    subgraph DB["💾 Database"]
+        T["Shipments"]
+        U["ShipmentItems"]
+        V["TrackingHistories"]
+    end
+    
+    A --> I
+    I --> J
+    J --> K
+    K --> B
+    B --> C
+    C --> D
+    D --> L
+    L --> M
+    M --> N
+    N -->|Invalid| O
+    O --> F
+    F --> G
+    G --> L
+    N -->|Valid| P
+    P --> T
+    Q --> U
+    R --> V
+    U --> S
+    V --> S
+    S --> H
+                </div>
+            </div>
+            <div class="info-box">
+                <strong>🔗 Route:</strong> GET /shipments/create, POST /shipments<br>
+                <strong>📝 Form:</strong> Data Pengirim, Penerima, Items, Harga Layanan, Harga Beli<br>
+                <strong>🎲 Auto-Generated:</strong> Kode Resi, Initial Status (pending)
+            </div>
+        </div>
+
+        <!-- DETAIL PENGIRIMAN -->
+        <div id="detail-pengiriman" class="diagram-section">
+            <h2>🔍 Detail Pengiriman Flow</h2>
+            <div class="diagram-container">
+                <div class="mermaid">
+graph TD
+    subgraph User["👤 User"]
+        A["Klik 'Detail'"]
+        B["Lihat Semua Info"]
+        C["Lihat Timeline"]
+        D["Lihat Items"]
+        E{User Role?}
+        F["Klik Edit/Hapus"]
+        G["Klik Minta Status"]
+    end
+    
+    subgraph System["⚙️ System"]
+        H["GET /shipments/{id}"]
+        I["Check Auth"]
+        J["Fetch Shipment"]
+        K["Fetch Relations"]
+        L["Render Template"]
+        M{Admin?}
+        N{Kepala<br/>Gudang?}
+        O["Show Admin<br/>Actions"]
+        P["Show Request<br/>Button"]
+    end
+    
+    subgraph DB["💾 Database"]
+        Q["Shipments"]
+        R["ShipmentItems"]
+        S["Tracking<br/>Histories"]
+        T["Status<br/>Requests"]
+    end
+    
+    A --> H
+    H --> I
+    I --> J
+    J --> K
+    K --> Q
+    K --> R
+    K --> S
+    K --> T
+    R --> L
+    S --> L
+    T --> L
+    L --> B
+    L --> C
+    L --> D
+    B --> E
+    E -->|Admin| M
+    E -->|Kepala Gudang| N
+    M -->|Ya| O
+    N -->|Ya| P
+    O --> F
+    P --> G
+                </div>
+            </div>
+            <div class="info-box">
+                <strong>🔗 Route:</strong> GET /shipments/{id}<br>
+                <strong>👁️ Controller:</strong> ShipmentController@show<br>
+                <strong>📋 Display:</strong> Kode Resi, Data Pengirim/Penerima, Items, Timeline, Request History
+            </div>
+        </div>
+
+        <!-- TRACKING PUBLIK -->
+        <div id="tracking-publik" class="diagram-section">
+            <h2>🌐 Tracking Publik (Tanpa Login) Flow</h2>
+            <div class="diagram-container">
+                <div class="mermaid">
+graph TD
+    subgraph User["👤 Pengguna Publik"]
+        A["Input Nomor Resi<br/>di Sidebar"]
+        B["Lihat Status<br/>Pengiriman"]
+        C["Lihat Timeline<br/>6 Status"]
+        D["Lihat Detail Items"]
+        E["Lihat 'Pengiriman<br/>Tidak Ditemukan'"]
+    end
+    
+    subgraph System["⚙️ System"]
+        F["GET /tracking/{kodeResi}"]
+        G["Validate Kode Resi"]
+        H["Query Shipment"]
+        I{Found?}
+        J["Fetch Tracking<br/>Histories"]
+        K["Render Public<br/>Template"]
+        L["Render 404<br/>Page"]
+    end
+    
+    subgraph DB["💾 Database"]
+        M["Shipments"]
+        N["Shipment<br/>Items"]
+        O["Tracking<br/>Histories"]
+    end
+    
+    A --> F
+    F --> G
+    G --> H
+    H --> M
+    I -->|Ya| J
+    I -->|Tidak| L
+    J --> O
+    M --> N
+    O --> K
+    N --> K
+    K --> B
+    K --> C
+    K --> D
+    L --> E
+                </div>
+            </div>
+            <div class="info-box">
+                <strong>🔗 Route:</strong> GET /tracking/{kodeResi} (PUBLIC - tidak perlu login)<br>
+                <strong>👁️ View:</strong> tracking/public.blade.php<br>
+                <strong>📊 Display:</strong> Current Status, Timeline, Item Details, Last Update Time
+            </div>
+        </div>
+
+        <!-- PERMINTAAN STATUS -->
+        <div id="permintaan-status" class="diagram-section">
+            <h2>✅ Permintaan Status (Admin) Flow</h2>
+            <div class="diagram-container">
+                <div class="mermaid">
+graph TD
+    subgraph User["👤 Admin"]
+        A["Akses Status<br/>Requests"]
+        B["Lihat Pending<br/>Requests"]
+        C["Lihat History"]
+        D{Action?}
+        E["Klik Setujui"]
+        F["Klik Tolak"]
+        G["Lihat Success"]
+        H["Lihat Updated<br/>Status"]
+    end
+    
+    subgraph System["⚙️ System"]
+        I["GET /tracking/<br/>status-requests"]
+        J["Fetch Pending<br/>Requests"]
+        K["Render Template"]
+        L["POST /approve"]
+        M["POST /reject"]
+        N["Update Shipment<br/>Status"]
+        O["Update Request<br/>to Processed"]
+        P["Update Request<br/>to Rejected"]
+        Q{Status<br/>Selesai?}
+        R["Calculate<br/>Monthly Profit"]
+    end
+    
+    subgraph DB["💾 Database"]
+        S["Status<br/>Requests"]
+        T["Shipments"]
+        U["Tracking<br/>Histories"]
+        V["Monthly<br/>Profits"]
+    end
+    
+    A --> I
+    I --> J
+    J --> S
+    S --> K
+    K --> B
+    K --> C
+    B --> D
+    D -->|Approve| E
+    D -->|Reject| F
+    E --> L
+    F --> M
+    L --> N
+    M --> P
+    N --> T
+    N --> U
+    N --> Q
+    Q -->|Ya| R
+    R --> V
+    O --> S
+    P --> S
+    U --> G
+    V --> H
+                </div>
+            </div>
+            <div class="info-box">
+                <strong>🔗 Route:</strong> GET /tracking/status-requests (admin only)<br>
+                <strong>🔧 Aksi:</strong> Approve (update status + mark processed), Reject, View History<br>
+                <strong>⚡ Auto:</strong> Trigger profit calculation jika status = 'selesai'
+            </div>
+        </div>
+
+        <!-- LAPORAN KEUNTUNGAN -->
+        <div id="laporan-keuntungan" class="diagram-section">
+            <h2>💰 Laporan Keuntungan Flow</h2>
+            <div class="diagram-container">
+                <div class="mermaid">
+graph TD
+    subgraph User["👤 Admin"]
+        A["Akses /revenue"]
+        B["Lihat Summary<br/>Tahunan"]
+        C["Lihat Tabel<br/>Bulanan"]
+        D{Action?}
+        E["Pilih Tahun"]
+        F["Klik Hitung Ulang"]
+        G["Klik Export CSV"]
+        H["Lihat Updated<br/>Data"]
+        I["Download File"]
+    end
+    
+    subgraph System["⚙️ System"]
+        J["GET /revenue?tahun=X"]
+        K["Check Auth<br/>Admin"]
+        L["Fetch Monthly<br/>Profits"]
+        M["Calculate<br/>Totals"]
+        N["Render Template"]
+        O["POST /recalculate"]
+        P["Fetch Shipments<br/>Selesai"]
+        Q["Recalculate<br/>Profit"]
+        R["Update DB"]
+        S["GET /export"]
+        T["Generate CSV<br/>Data"]
+    end
+    
+    subgraph DB["💾 Database"]
+        U["MonthlyProfits"]
+        V["Shipments"]
+    end
+    
+    A --> J
+    J --> K
+    K --> L
+    L --> U
+    M --> N
+    N --> B
+    N --> C
+    B --> D
+    D -->|Filter| E
+    D -->|Recalc| F
+    D -->|Export| G
+    E --> J
+    F --> O
+    O --> P
+    P --> V
+    Q --> R
+    R --> U
+    U --> H
+    G --> S
+    S --> T
+    T --> I
+                </div>
+            </div>
+            <div class="info-box">
+                <strong>🔗 Route:</strong> GET /revenue (admin only)<br>
+                <strong>⚙️ Features:</strong> Year Filter, Recalculate per Bulan, Export CSV<br>
+                <strong>📊 Data:</strong> Pendapatan, Biaya Beli, Biaya Operasional, Keuntungan, Margin %
+            </div>
+        </div>
+
+        <!-- DETAIL LAPORAN -->
+        <div id="detail-laporan" class="diagram-section">
+            <h2>📊 Detail Laporan Keuntungan (Per Bulan) Flow</h2>
+            <div class="diagram-container">
+                <div class="mermaid">
+graph TD
+    subgraph User["👤 Admin"]
+        A["Klik 'Detail'<br/>Bulan Tertentu"]
+        B["Lihat Summary<br/>Cards"]
+        C["Lihat Tabel<br/>Pengiriman"]
+        D["Klik 'Update<br/>Jumlah Trip'"]
+        E["Input Nilai<br/>Trip Baru"]
+        F["Klik Simpan"]
+        G["Lihat Updated<br/>Profit"]
+    end
+    
+    subgraph System["⚙️ System"]
+        H["GET /revenue/<br/>{tahun}/{bulan}"]
+        I["Fetch Monthly<br/>Profit"]
+        J["Fetch Shipments<br/>per Bulan"]
+        K["Render Template"]
+        L["Show Modal<br/>Input Trip"]
+        M["POST /update-trip"]
+        N["Update<br/>jumlah_trip"]
+        O["Recalculate<br/>Profit"]
+        P["Formula:<br/>Keuntungan =<br/>Pendapatan - Biaya<br/>- Trip×Rp1.5jt"]
+        Q["Update DB"]
+        R["Refresh Page"]
+    end
+    
+    subgraph DB["💾 Database"]
+        S["MonthlyProfit"]
+        T["Shipments"]
+    end
+    
+    A --> H
+    H --> I
+    H --> J
+    I --> S
+    J --> T
+    K --> B
+    K --> C
+    B --> D
+    C --> D
+    D --> L
+    L --> E
+    E --> F
+    F --> M
+    M --> N
+    N --> O
+    O --> P
+    P --> Q
+    Q --> S
+    S --> R
+    R --> G
+                </div>
+            </div>
+            <div class="info-box">
+                <strong>🔗 Route:</strong> GET /revenue/{tahun}/{bulan} + POST /update-trip<br>
+                <strong>🎯 Feature:</strong> Update Jumlah Trip dengan Auto-Recalculate Keuntungan<br>
+                <strong>📐 Formula:</strong> Keuntungan = Pendapatan - Biaya Beli - (Jumlah Trip × Rp 1.500.000)
+            </div>
+        </div>
+
+        <footer>
+            <p>Generated: 2026-06-24 | Version: 2.0</p>
+            <p>Sistem Tracking Ekspedisi - Activity Diagram dengan Swimlanes untuk Setiap Halaman</p>
+        </footer>
+    </div>
+    
+    <script>
+        mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+        
+        function showDiagram(id) {
+            // Hide all sections
+            const sections = document.querySelectorAll('.diagram-section');
+            sections.forEach(section => section.classList.remove('active'));
+            
+            // Show selected section
+            document.getElementById(id).classList.add('active');
+            
+            // Update active button
+            const buttons = document.querySelectorAll('.nav button');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Re-render mermaid
+            mermaid.contentLoaded();
+        }
+    </script>
+</body>
+</html>
